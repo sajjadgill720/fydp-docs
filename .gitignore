@@ -2,3 +2,5 @@
 ~$*
 # Scratch preview renders
 out/preview*
+# PowerPoint decks
+*.pptx
