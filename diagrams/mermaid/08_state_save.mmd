@@ -1,0 +1,18 @@
+%% UML state machine: the life of a game save (one owner per save; never silently reset).
+stateDiagram-v2
+  direction LR
+  [*] --> Empty
+  Empty --> Valid: first action writes vN
+  Valid --> Valid: action (a repeat is ignored)
+  Valid --> Reading: page load
+  Reading --> Valid: schema vN parses
+  Reading --> Migrating: older known version
+  Migrating --> Valid: migrate to vN, keep data
+  Reading --> Unreadable: corrupt or unknown version
+  Unreadable --> KeptAside: copy to backup key
+  KeptAside --> NewSlot: learner chooses "start again"
+  NewSlot --> Valid
+  note right of Unreadable
+    Shown as "progress unavailable".
+    Never overwritten, never locks levels.
+  end note

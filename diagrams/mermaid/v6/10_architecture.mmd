@@ -1,0 +1,28 @@
+%%{init: {"themeVariables": {"fontSize": "27px"}}}%%
+%% Knovera system architecture: strict layers, ports and adapters.
+%% Each component lists the SRS requirement groups it implements. Dashed = partly built.
+block-beta
+  columns 7
+  T1["PRESENTATION<br/>apps/mobile<br/>React Native Web"] P1["Router<br/>App.tsx<br/><i>FR-PATH</i>"] P2["Game screens<br/>voyage · stall · garden<br/><i>FR-TW · FR-TM · FR-WAND</i>"] P3["Asta panel<br/>speaks · listens · types<br/><i>FR-SUP</i>"] P4["Learner pages<br/>Today · Map · Journey<br/><i>FR-PATH · FR-ONB</i>"] P5["Adult workspace<br/>summaries only<br/><i>FR-ADU</i>"] P6["Family play<br/>pass-and-play<br/><i>own save</i>"]
+  A1<["asks the engine for a transition → renders the result"]>(down):7
+  T2["DOMAIN<br/>packages/*<br/>pure TypeScript"] D1["Game engines<br/>rules · money math<br/><i>FR-TW · FR-TM · FR-TR</i>"] D2["Evidence<br/>first try · retry · help · repair<br/><i>FR-ADU · FR-PATH</i>"] D3["Adaptive rules<br/>next step + reason"] D4["Asta chat rules<br/>redact · classify<br/><i>FR-SUP · NFR-SEC-1</i>"] D5["Learner model<br/>advises adults only<br/><i>FR-LM</i>"] D6["Journey · i18n<br/>content<br/><i>read-only</i>"]
+  A2<["reads and writes only through the KeyStore port"]>(down):7
+  T3["DATA ACCESS<br/>ports and adapters"] K1["«interface» KeyStore<br/>get · set · remove"]:2 K2["Browser store adapter<br/>Zod · versions · migrations<br/><i>FR-SAVE</i>"]:2 K3["Supabase client<br/>auth · consent<br/><i>FR-CON</i>"] K4["Relay client<br/>HTTPS · JSON<br/><i>partly built</i>"]
+  A3<["browser APIs · HTTPS + JWT · HTTPS"]>(down):7
+  T4["INFRASTRUCTURE"] I1[("localStorage<br/>one writer per key")] I2["Service worker<br/>offline app shell<br/><i>NFR-PERF-3</i>"] I3["Supabase Auth<br/>Edge Functions"] I4[("Postgres<br/>row-level security<br/><i>NFR-SEC-3</i>")] I5["Asta relay (Node) → Claude API<br/>key held on server<br/><i>partly built</i>"]:2
+
+  classDef band fill:#123B37,stroke:#123B37,color:#ffffff
+  classDef pres fill:#E4F1EE,stroke:#1F6F66,color:#18302D
+  classDef dom fill:#FCEBC8,stroke:#B07A22,color:#18302D
+  classDef acc fill:#DCEDF4,stroke:#2F7FA0,color:#18302D
+  classDef inf fill:#EEF1F0,stroke:#8C9A97,color:#18302D
+  classDef part fill:#EEF1F0,stroke:#C2563B,color:#18302D,stroke-dasharray: 8 5
+  classDef arr fill:#ffffff,stroke:#56706B,color:#56706B
+  class T1,T2,T3,T4 band
+  class P1,P2,P3,P4,P5,P6 pres
+  class D1,D2,D3,D4,D5,D6 dom
+  class K1,K2,K3 acc
+  class K4 part
+  class I1,I2,I3,I4 inf
+  class I5 part
+  class A1,A2,A3 arr

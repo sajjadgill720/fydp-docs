@@ -1,0 +1,63 @@
+%% Entity-relationship diagram of the Supabase accounts schema (supabase/migrations/20261213000001_accounts_schema.sql).
+erDiagram
+  PARENT ||--|| FAMILY : owns
+  FAMILY ||--o{ FAMILY_MEMBER : has
+  PARENT ||--o{ FAMILY_MEMBER : "is"
+  FAMILY ||--o{ CHILD : has
+  PARENT ||--o{ CHILD : "consents for"
+  PARENT ||--o{ CONSENT_RECORD : accepts
+  CHILD |o--o{ CONSENT_RECORD : "covered by"
+  CHILD ||--o{ LEARNER_SAVE : has
+  CHILD ||--o{ LEARNER_SETTING : has
+  CHILD ||--o{ LEARNER_REFLECTION : "writes (private)"
+
+  PARENT {
+    uuid id PK "= auth.users.id"
+    text username
+    text consent_version
+    text status
+  }
+  FAMILY {
+    uuid id PK
+    uuid owner_parent_id FK "unique"
+    text name
+  }
+  FAMILY_MEMBER {
+    uuid family_id PK, FK
+    uuid parent_id PK, FK
+    text role
+  }
+  CHILD {
+    uuid id PK
+    uuid family_id FK
+    uuid auth_user_id FK "unique"
+    text support_band "foundation | developing | advanced"
+    uuid consented_by FK
+  }
+  CONSENT_RECORD {
+    uuid id PK
+    uuid parent_id FK
+    uuid child_id FK "child_privacy only"
+    text kind
+    text version
+  }
+  LEARNER_SAVE {
+    uuid child_id PK, FK
+    text game PK
+    text slot PK
+    int schema_version
+    jsonb data "<= 256 KB"
+    bigint client_revision
+  }
+  LEARNER_SETTING {
+    uuid child_id PK, FK
+    text key PK
+    jsonb value
+  }
+  LEARNER_REFLECTION {
+    uuid id PK
+    uuid child_id FK
+    date local_day
+    text kind
+    jsonb body "never shown to adults"
+  }

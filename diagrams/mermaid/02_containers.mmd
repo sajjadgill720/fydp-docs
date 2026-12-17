@@ -1,0 +1,33 @@
+%% C4 Level 2: Containers. Each box is a separately running or deployed unit.
+flowchart LR
+  L["<b>Learner</b><br/><i>[Person]</i>"]:::person
+  P["<b>Parent / Teacher</b><br/><i>[Person]</i>"]:::person
+
+  subgraph K["Knovera  [Software system]"]
+    direction LR
+    W["<b>Web client</b><br/><i>[Container: Expo, React Native Web, TypeScript]</i><br/>Screens + pure domain engines (packages/*).<br/>Installable PWA, runs fully in the browser"]:::container
+    SW["<b>Service worker</b><br/><i>[Container: JavaScript]</i><br/>Caches the app shell,<br/>offline play, network-first"]:::container
+    DB[("<b>Browser storage</b><br/><i>[Container: localStorage]</i><br/>Versioned game saves, profile,<br/>settings; one writer per key")]:::store
+    R["<b>Asta relay</b><br/><i>[Container: Node.js, TypeScript]</i><br/>Holds the API key; redacts and<br/>safety-checks both ways; stores nothing"]:::partial
+  end
+
+  SA["<b>Supabase Auth + Edge Functions</b><br/><i>[External: Deno]</i><br/>create-learner, learner-sign-in,<br/>reset-learner-password"]:::ext
+  SP[("<b>Supabase Postgres</b><br/><i>[External: PostgreSQL + RLS]</i><br/>parent, family, child, consent,<br/>learner_save (sync not yet wired)")]:::ext
+  C["<b>Claude API</b><br/><i>[External system]</i>"]:::ext
+
+  L -- "Uses<br/><i>[HTTPS]</i>" --> W
+  P -- "Uses<br/><i>[HTTPS]</i>" --> W
+  W -- "Reads / writes saves<br/><i>[KeyStore port]</i>" --> DB
+  W -. "Registers" .-> SW
+  W -- "Sign-in, accounts<br/><i>[HTTPS / REST, JWT]</i>" --> SA
+  W -- "Queries under RLS<br/><i>[HTTPS / PostgREST]</i>" --> SP
+  SA --> SP
+  W -- "Redacted question + scenario context<br/><i>[HTTPS / JSON]</i>" --> R
+  R -- "Messages API<br/><i>[HTTPS, server-held key]</i>" --> C
+
+  classDef person fill:#123B37,stroke:#0B2522,color:#ffffff
+  classDef container fill:#2E8C80,stroke:#1F6F66,color:#ffffff
+  classDef store fill:#2E8C80,stroke:#1F6F66,color:#ffffff
+  classDef partial fill:#2E8C80,stroke:#E9A23B,color:#ffffff,stroke-width:3px,stroke-dasharray:6 4
+  classDef ext fill:#8C9A97,stroke:#5E6E6A,color:#ffffff
+  style K fill:#F4F8F7,stroke:#1F6F66,stroke-width:2px,stroke-dasharray:8 5,color:#123B37

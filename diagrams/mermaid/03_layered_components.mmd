@@ -1,0 +1,25 @@
+%%{init: {"themeVariables": {"fontSize": "19px"}}}%%
+%% Layered architecture of the Knovera web client (strict layers, ports and adapters).
+%% Dependencies point downward only. The domain never touches the browser: storage is injected through the KeyStore port.
+block-beta
+  columns 7
+  T1["PRESENTATION<br/>apps/mobile<br/>React Native Web"] P1["Router<br/>App.tsx"] P2["Island screens<br/>voyage · stall · rock"] P3["Asta panel<br/>read aloud · voice"] P4["Learner pages<br/>Today · Map · Journey"] P5["Adult workspace<br/>summaries only"] P6["Family play<br/>pass-and-play"]
+  A1<["requests a transition, renders the result"]>(down):7
+  T2["DOMAIN<br/>packages/*<br/>pure TypeScript"] D1["Game engines<br/>treasurewise · teamwork"] D2["Evidence<br/>5 kinds, kept apart"] D3["Adaptive rules<br/>next step + reason"] D4["Asta chat rules<br/>redact · classify"] D5["Learner model<br/>advises adults only"] D6["Journey · family<br/>i18n · content"]
+  A2<["reads and writes only through injected ports"]>(down):7
+  T3["DATA ACCESS<br/>ports and adapters"] K1["«interface» KeyStore<br/>get · set · remove"]:2 K2["Browser store adapter<br/>Zod · versions · migrations"]:2 K3["Supabase client<br/>auth · RLS"] K4["Relay client<br/>HTTPS / JSON"]
+  A3<["HTTPS · browser APIs"]>(down):7
+  T4["INFRASTRUCTURE"] I1[("localStorage<br/>one writer per key")]:2 I2["Service worker<br/>offline app shell"]:2 I3["Supabase<br/>«external»"] I4["Asta relay → Claude<br/>«server»"]
+
+  classDef band fill:#123B37,stroke:#123B37,color:#ffffff
+  classDef pres fill:#E4F1EE,stroke:#1F6F66,color:#18302D
+  classDef dom fill:#FCEBC8,stroke:#B07A22,color:#18302D
+  classDef acc fill:#DCEDF4,stroke:#2F7FA0,color:#18302D
+  classDef inf fill:#EEF1F0,stroke:#8C9A97,color:#18302D
+  classDef arr fill:#ffffff,stroke:#56706B,color:#56706B
+  class T1,T2,T3,T4 band
+  class P1,P2,P3,P4,P5,P6 pres
+  class D1,D2,D3,D4,D5,D6 dom
+  class K1,K2,K3,K4 acc
+  class I1,I2,I3,I4 inf
+  class A1,A2,A3 arr

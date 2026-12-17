@@ -1,0 +1,20 @@
+%% C4 Level 1: System context. Notation: C4 model (Simon Brown), drawn as a Mermaid flowchart.
+flowchart LR
+  L["<b>Learner</b><br/><i>[Person]</i><br/>Plays the Lantern Voyage,<br/>talks to Asta by voice or text"]:::person
+  P["<b>Parent / Teacher</b><br/><i>[Person]</i><br/>Gives consent, sees<br/>evidence summaries only"]:::person
+  F["<b>Family</b><br/><i>[Person]</i><br/>Pass-and-play rounds<br/>with pretend money"]:::person
+
+  K["<b>Knovera</b><br/><i>[Software system]</i><br/>Story decisions about money and people,<br/>task evidence, rule-based next step with a reason"]:::system
+
+  S["<b>Supabase</b><br/><i>[External system]</i><br/>Auth, Postgres with row-level<br/>security, Edge Functions"]:::ext
+  C["<b>Anthropic Claude API</b><br/><i>[External system]</i><br/>Language model for<br/>open questions to Asta"]:::ext
+
+  L -- "Plays and asks<br/><i>[HTTPS, browser]</i>" --> K
+  P -- "Signs up, consents, reviews<br/><i>[HTTPS, browser]</i>" --> K
+  F -- "Plays together<br/><i>[HTTPS, browser]</i>" --> K
+  K -- "Accounts, sign-in, consent<br/><i>[HTTPS / REST]</i>" --> S
+  K -- "Redacted question, via relay<br/><i>[HTTPS / JSON]</i>" --> C
+
+  classDef person fill:#123B37,stroke:#0B2522,color:#ffffff
+  classDef system fill:#1F6F66,stroke:#123B37,color:#ffffff
+  classDef ext fill:#8C9A97,stroke:#5E6E6A,color:#ffffff

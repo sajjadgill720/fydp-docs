@@ -1,0 +1,36 @@
+%% UML-style deployment view: where each part runs.
+flowchart LR
+  subgraph DEV["«device» Learner's phone or computer"]
+    subgraph BR["«execution environment» Web browser"]
+      B1["«artifact»<br/>PWA bundle<br/>(static export)"]
+      B2["«artifact»<br/>Service worker cache"]
+      B3[("«artifact»<br/>localStorage saves")]
+    end
+  end
+  subgraph HOST["«node» Static web host  (launch: end of December)"]
+    H1["«artifact»<br/>apps/mobile/dist"]
+  end
+  subgraph RELAY["«node» Relay host · Node.js 24"]
+    R1["«artifact»<br/>asta-relay.ts<br/>ANTHROPIC_API_KEY in env"]
+  end
+  subgraph SUPA["«cloud» Supabase"]
+    S1["Auth"]
+    S2["Edge Functions (Deno)"]
+    S3[("Postgres + RLS")]
+  end
+  ANT["«cloud» Anthropic<br/>Claude API"]
+
+  H1 -- "HTTPS download" --> B1
+  B1 -- "HTTPS / JSON" --> R1
+  R1 -- "HTTPS" --> ANT
+  B1 -- "HTTPS / REST, JWT" --> S1
+  B1 -- "HTTPS" --> S2
+  S2 --> S3
+  B1 -- "PostgREST under RLS" --> S3
+
+  classDef default fill:#ffffff,stroke:#1F6F66,color:#18302D
+  style DEV fill:#F4F8F7,stroke:#123B37,color:#123B37
+  style BR fill:#E4F1EE,stroke:#1F6F66,color:#123B37
+  style HOST fill:#EEF1F0,stroke:#8C9A97,color:#123B37,stroke-dasharray:6 4
+  style RELAY fill:#EEF1F0,stroke:#E9A23B,color:#123B37,stroke-dasharray:6 4
+  style SUPA fill:#EEF1F0,stroke:#8C9A97,color:#123B37

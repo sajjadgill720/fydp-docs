@@ -1,0 +1,27 @@
+%%{init: {"themeVariables": {"fontSize": "20px"}, "sequence": {"messageFontSize": 20, "actorFontSize": 19, "noteFontSize": 18}}}%%
+%% UML sequence diagram: a question to Asta, with privacy and safety on both sides.
+sequenceDiagram
+  autonumber
+  actor L as Learner
+  participant D as Device<br/>(packages/asta-chat)
+  participant R as Asta relay<br/>(server)
+  participant C as Claude API
+
+  L->>D: Question (voice or typed)
+  D->>D: redact names, phones, addresses, schools, then classify
+  alt possible harm
+    D-->>L: Fixed message: talk to a trusted adult
+  else off-topic or unsafe
+    D-->>L: Fixed kind redirect
+  else no consent or relay offline
+    D-->>L: Scripted help (hint, worked example)
+  else allowed
+    D->>R: POST redacted question + scenario context (no answer key)
+    R->>R: redact and classify again (defence in depth)
+    R->>C: Messages API, key held on server
+    C-->>R: Reply
+    R->>R: classify reply, nothing logged or stored
+    R-->>D: Reply
+    D->>D: answer-leak guard against this scenario
+    D-->>L: Asta speaks the reply
+  end

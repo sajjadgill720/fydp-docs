@@ -1,0 +1,26 @@
+%%{init: {"themeVariables": {"fontSize": "20px"}, "sequence": {"messageFontSize": 20, "actorFontSize": 19, "noteFontSize": 18}}}%%
+%% UML sequence diagram: one decision in an island, end to end (Sweet Stall, Market Harbor).
+sequenceDiagram
+  autonumber
+  actor L as Learner
+  participant UI as Island screen<br/>(apps/mobile)
+  participant E as Sweet Stall engine<br/>(packages/treasurewise)
+  participant S as KeyStore<br/>(localStorage adapter)
+  participant EV as Evidence<br/>(packages/evidence)
+  participant AD as Adaptive rules<br/>(packages/adaptive)
+
+  L->>UI: Taps "Jar: 6 sweets for 5 shells"
+  UI->>E: applyToSave(save, {type: buy, day 0, pack: jar})
+  alt step already decided (double tap, reload)
+    E-->>UI: same save object, nothing charged
+  else allowed and affordable
+    E->>E: rules: cost, sales, melted stock (whole shells)
+    E-->>UI: new save (first choice kept separately)
+    UI->>S: write knovera.treasurewise.sweet-stall.v1
+  end
+  UI-->>L: Coins in and out, melted sweets
+  UI-->>L: Asta explains the idea, never the answer
+  UI->>EV: records(run) → evidence records
+  EV->>AD: first try · retries · help · transfer, kept apart
+  AD-->>UI: recommend(): next step + one-sentence reason
+  UI-->>L: Shows and reads the next step
